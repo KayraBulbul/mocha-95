@@ -37,7 +37,7 @@ hl.on("config.reloaded", function()
       hyprbars = {
         bar_height = 24,
         bar_color = accent,
-        bar_color_inactive = idle,
+        bar_color_inactive = "rgb(9399b2)",
         col = { text = ink },
         bar_title_enabled = true,
         bar_text_align = "center",
