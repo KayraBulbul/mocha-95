@@ -1,0 +1,33 @@
+# Mocha 95
+
+An Omarchy theme: Catppuccin Mocha colours with a mid-90s desktop look. Square
+thick window frames, accent title bars on floating windows, a bar of boxed
+cells, a pixel font, pixel cursor and icons, a squared-off Ardia, and a coffee
+mug for the fetch logo.
+
+Everything retro applies only while this theme is set. Switching to any other
+theme puts the font, cursor, icons, browser and fetch logo back as they were.
+
+## Install
+
+```bash
+git clone git@github.com:KayraBulbul/mocha-95.git ~/Work/mocha-95
+~/Work/mocha-95/install
+omarchy theme set mocha-95
+```
+
+`install` symlinks the theme, the bar plugin and the theme-set hook into
+`~/.config/omarchy`, and downloads Terminess Nerd Font if it is missing.
+
+## What is where
+
+| File | What it styles |
+|---|---|
+| `colors.toml`, `neovim.lua`, `vscode.json`, `ghostty.conf` | The palette, the same as Catppuccin |
+| `hyprland.lua` | Window frames and floating title bars |
+| `shell.toml` | Bar, menus, launcher, notifications, lock screen |
+| `plugin/` | The boxed cells on the bar |
+| `hook` | Font, cursor, icons, Ardia and fetch logo, on entering and leaving |
+| `ardia.json` | Ardia's colours, fonts and corners |
+| `about.txt` | The fetch logo |
+| `backgrounds/` | Pixel-art wallpapers from Wallhaven |
