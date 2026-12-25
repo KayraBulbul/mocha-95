@@ -17,54 +17,71 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
 about=$HOME/.config/omarchy/branding/about.txt
 ardia=$HOME/.config/ardia/config
 
-# Saves a command's output once. A value already there is from a run that was
-# cut short, and by now the command would answer with Mocha 95's own.
-save() {
-  [[ -s $state/$1 ]] || "${@:2}" >"$state/$1"
+ardia_theme() {
+  jq -r '.theme // "none"' "$ardia/config.json" 2>/dev/null
 }
 
-# Puts a saved value back and forgets it. One that fails stays for the next
-# theme switch to try again.
-restore() {
-  [[ -s $state/$1 ]] && "${@:2}" "$(<"$state/$1")" && rm "$state/$1"
+# Each takes a name, Mocha 95's value, the command that prints the current
+# value and the command that sets one.
+
+# Saves the current value, then sets Mocha 95's. A value already saved is from
+# a run that was cut short. One that can't be read, or is Mocha 95's already,
+# is left alone: there would be nothing to go back to.
+enter() {
+  local name=$1 ours=$2 get=$3 set=$4 was
+
+  if [[ ! -s $state/$name ]]; then
+    was=$($get) && [[ -n $was && $was != "$ours" ]] || return
+    echo "$was" >"$state/$name"
+  fi
+  $set "$ours"
+}
+
+# Puts the saved value back while Mocha 95's is still set, and forgets it once
+# it isn't: one chosen since is left alone, and a restore that failed is tried
+# again on the next theme switch.
+leave() {
+  local name=$1 ours=$2 get=$3 set=$4
+
+  [[ -s $state/$name ]] || return 0
+  [[ $($get) != "$ours" ]] || $set "$(<"$state/$name")"
+  [[ $($get) == "$ours" ]] || rm "$state/$name"
 }
 
 if [[ $theme == mocha-95 ]]; then
   [[ -e $state/on ]] && exit 0
   mkdir -p "$state"
 
-  save font omarchy font current
-  save cursors omarchy cursors current
-  save icons omarchy icons current
-  [[ -e $state/about.txt ]] || cp "$about" "$state/about.txt"
-
-  omarchy font set "Terminess Nerd Font Mono"
-  omarchy cursors set Arcade
-  omarchy icons set Arcade
-  cp "$here/about.txt" "$about"
-
+  enter font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
+  enter cursors Arcade "omarchy cursors current" "omarchy cursors set"
+  enter icons Arcade "omarchy icons current" "omarchy icons set"
   if [[ -f $ardia/config.json ]]; then
-    save ardia jq -r '.theme // "none"' "$ardia/config.json"
     mkdir -p "$ardia/themes"
     cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
-    ardia theme use mocha-95
+    enter ardia mocha-95 ardia_theme "ardia theme use"
   fi
+
+  # The mug is kept beside the logo it replaced, to tell on leaving whether
+  # the logo is still the one put there.
+  if [[ ! -e $state/mug.txt ]]; then
+    cp "$about" "$state/about.txt" 2>/dev/null
+    cp "$here/about.txt" "$state/mug.txt"
+  fi
+  cp "$state/mug.txt" "$about"
 
   touch "$state/on"
 elif [[ -d $state ]]; then
   rm -f "$state/on"
 
-  restore font omarchy font set
-  restore cursors omarchy cursors set
-  restore icons omarchy icons set
-  restore ardia ardia theme use && rm -f "$ardia/themes/mocha-95.json"
+  leave font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
+  leave cursors Arcade "omarchy cursors current" "omarchy cursors set"
+  leave icons Arcade "omarchy icons current" "omarchy icons set"
+  leave ardia mocha-95 ardia_theme "ardia theme use"
+  [[ $(ardia_theme) == mocha-95 ]] || rm -f "$ardia/themes/mocha-95.json"
 
-  # Only while the logo is still the mug: one changed since is left alone.
-  if cmp -s "$about" "$here/about.txt"; then
-    cp "$state/about.txt" "$about" 2>/dev/null || rm "$about"
-  fi
-  rm -f "$state/about.txt"
+  if cmp -s "$about" "$state/mug.txt"; then
+    if [[ -e $state/about.txt ]]; then cp "$state/about.txt" "$about"; else rm "$about"; fi
+  fi && rm -f "$state/mug.txt" "$state/about.txt"
 
-  find "$state" -maxdepth 1 -type f -empty -delete
   rmdir "$state" 2>/dev/null
 fi
