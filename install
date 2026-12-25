@@ -16,11 +16,11 @@ ln -sfnT "$here" "$config/themes/mocha-95"
 ln -sfnT "$here/plugin" "$config/plugins/aura.mocha95"
 ln -sfnT "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
 
-# Unpacked beside its final place, so the move is a rename and a run cut short
-# leaves nothing the check below would take for the whole font.
+# Unpacked on the same disk but outside the font folders, so the move is a
+# rename and a run cut short leaves nothing the check would take for the font.
 if ! fc-list | grep -q "Terminess Nerd Font Mono"; then
   mkdir -p "${fonts%/*}"
-  tmp=$(mktemp -d "$fonts.XXXXXX")
+  tmp=$(mktemp -d "$HOME/.local/share/mocha-95.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
   curl -fsSL -o "$tmp/Terminus.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
   unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/fonts"
