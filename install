@@ -6,6 +6,8 @@
 
 set -e
 
+command -v uv >/dev/null || { echo "install needs uv, to patch the font" >&2; exit 1; }
+
 here=$(dirname "$(readlink -f "$0")")
 config=$HOME/.config/omarchy
 fonts=$HOME/.local/share/fonts/mocha-95
