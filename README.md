@@ -37,5 +37,5 @@ omarchy theme set mocha-95
 - Leaving restores the font by name with `omarchy font set`, which rewrites each
   terminal's font setting. A terminal config with extra fallback fonts would
   lose them.
-- Font, cursor, icons and Ardia theme changed while on Mocha 95 are replaced by
-  the ones from before on leaving.
+- A font, cursor, icon set, Ardia theme or fetch logo you pick while on Mocha 95
+  is kept on leaving, in place of the one from before.
