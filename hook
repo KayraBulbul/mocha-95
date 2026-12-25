@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Mocha 95's theme-set hook. A theme directory can't carry the font, cursor,
-# app icons, browser theme or fetch logo, so this sets them on entering the
+# Mocha 95's theme-set hook. A theme directory can't carry the font, app
+# icons, browser theme or fetch logo, so this sets them on entering the
 # theme and puts back what was there on leaving it. The previous values wait
 # in $state in between.
 
@@ -62,7 +62,6 @@ if [[ $theme == mocha-95 ]]; then
   mkdir -p "$state"
 
   enter font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
-  enter cursors Arcade "omarchy cursors current" "omarchy cursors set"
   enter icons Arcade "omarchy icons current" "omarchy icons set"
   if [[ -f $ardia/config.json ]]; then
     mkdir -p "$ardia/themes"
@@ -83,7 +82,6 @@ elif [[ -d $state ]]; then
   rm -f "$state/on"
 
   leave font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
-  leave cursors Arcade "omarchy cursors current" "omarchy cursors set"
   leave icons Arcade "omarchy icons current" "omarchy icons set"
   leave ardia mocha-95 ardia_theme "ardia theme use"
   [[ $(ardia_theme) == mocha-95 ]] || rm -f "$ardia/themes/mocha-95.json"
