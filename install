@@ -8,7 +8,7 @@ set -e
 
 here=$(dirname "$(readlink -f "$0")")
 config=$HOME/.config/omarchy
-fonts=$HOME/.local/share/fonts/Terminess
+fonts=$HOME/.local/share/fonts/mocha-95
 
 mkdir -p "$config/themes" "$config/plugins" "$config/hooks/theme-set.d"
 # -T fails on a real directory in the way, where plain -n would link inside it.
@@ -16,14 +16,16 @@ ln -sfnT "$here" "$config/themes/mocha-95"
 ln -sfnT "$here/plugin" "$config/plugins/aura.mocha95"
 ln -sfnT "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
 
+# Unpacked beside its final place, so the move is a rename and a run cut short
+# leaves nothing the check below would take for the whole font.
 if ! fc-list | grep -q "Terminess Nerd Font Mono"; then
-  tmp=$(mktemp -d)
+  mkdir -p "${fonts%/*}"
+  tmp=$(mktemp -d "$fonts.XXXXXX")
   trap 'rm -rf "$tmp"' EXIT
   curl -fsSL -o "$tmp/Terminus.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
-  unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/Terminess"
-  mkdir -p "${fonts%/*}"
+  unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/fonts"
   rm -rf "$fonts"
-  mv "$tmp/Terminess" "$fonts"
+  mv "$tmp/fonts" "$fonts"
   fc-cache -f "$fonts"
 fi
 
