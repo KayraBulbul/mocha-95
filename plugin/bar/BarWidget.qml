@@ -14,7 +14,7 @@ BarWidget {
   // Every property these two functions read is a binding dependency, so the
   // cells follow widgets as they move, resize, come and go, without polling.
   readonly property Item strip: on ? findStrip() : null
-  readonly property var cells: strip ? findCells(strip, 0, 0, 0) : []
+  readonly property var cells: strip ? reachEdges(findCells(strip, 0, 0, 0)) : []
   readonly property bool shown: cells.length > 0
   readonly property string edge: bar ? bar.position : ""
 
@@ -42,6 +42,18 @@ BarWidget {
       } else if (depth < 8) {
         found = found.concat(findCells(child, cx, cy, depth + 1))
       }
+    }
+    return found
+  }
+
+  // The bar keeps a margin at each end. The first and last cell stretch over
+  // it, so the row of cells runs from one screen edge to the other.
+  function reachEdges(found) {
+    var length = vertical ? strip.height : strip.width
+    var margin = Commons.Style.space(8)
+    for (var i = 0; i < found.length; i++) {
+      if (found[i].start <= margin) found[i].start = 0
+      if (found[i].end >= length - margin) found[i].end = length - 1
     }
     return found
   }
