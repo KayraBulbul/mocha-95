@@ -10,8 +10,8 @@ size-horizontal = 28
 bar-cells = 1
 
 # Buttons are flat blocks in a solid grey frame that turns accent under the
-# pointer, the keyboard cursor and focus. The chosen one is tinted, unframed,
-# so it reads apart from the one the cursor is on.
+# pointer, the keyboard cursor and focus. The chosen one is tinted without the
+# accent frame, so it reads apart from the one the cursor is on.
 normal-fill-alpha         = 0.10
 normal-border             = "#6c7086"
 normal-border-width       = 2
@@ -44,7 +44,7 @@ border = "accent"
 [menu]
 border                    = "accent"
 selected-background       = "accent"
-selected-background-alpha = 0.25
+selected-background-alpha = 0.15
 selected-text             = "#89b4fa"
 selected-border           = "accent"
 selected-border-width     = 2
