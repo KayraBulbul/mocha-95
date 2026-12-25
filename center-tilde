@@ -1,0 +1,46 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# dependencies = ["fonttools"]
+# ///
+
+# Terminus draws ~ up at the height of ^, which reads as misaligned in a shell
+# prompt. This moves it down onto the line of the hyphen, in the outline and
+# in every embedded bitmap size, for each font file given.
+
+import sys
+from fontTools.ttLib import TTFont
+
+
+# Twice the height of the middle of a bitmap glyph's ink above the baseline.
+# A glyph is either a full cell under metrics its whole table shares, or a
+# tight box with metrics of its own.
+def middle(glyph, shared):
+    metrics = getattr(glyph, "metrics", None) or shared
+    inked = [row for row in range(metrics.height) if any(glyph.getRow(row, metrics=metrics))]
+    bearing = metrics.BearingY if hasattr(metrics, "BearingY") else metrics.horiBearingY
+    return 2 * bearing - inked[0] - inked[-1] - 1
+
+
+for path in sys.argv[1:]:
+    font = TTFont(path)
+    cmap = font.getBestCmap()
+    tilde, hyphen = cmap[ord("~")], cmap[ord("-")]
+
+    glyphs = font["glyf"]
+    up = (glyphs[hyphen].yMin + glyphs[hyphen].yMax - glyphs[tilde].yMin - glyphs[tilde].yMax) // 2
+    glyphs[tilde].coordinates.translate((0, up))
+    glyphs[tilde].recalcBounds(glyphs)
+
+    for strike, bitmaps in zip(font["EBLC"].strikes, font["EBDT"].strikeData):
+        shared = {name: getattr(table, "metrics", None) for table in strike.indexSubTables for name in table.names}
+        glyph = bitmaps[tilde]
+        down = (middle(glyph, shared[tilde]) - middle(bitmaps[hyphen], shared[hyphen])) // 2
+
+        if getattr(glyph, "metrics", None):
+            glyph.metrics.BearingY -= down
+        else:
+            cell = shared[tilde]
+            rows = [glyph.getRow(row, metrics=cell) for row in range(cell.height)]
+            glyph.setRows(rows[-down:] + rows[:-down], metrics=cell)
+
+    font.save(path)
