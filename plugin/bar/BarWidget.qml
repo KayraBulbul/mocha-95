@@ -92,11 +92,12 @@ BarWidget {
     Repeater {
       model: root.cells.length
 
-      // One pixel longer than its widget, so neighbours share a line.
+      // One pixel longer than its widget, so neighbours share a line, but
+      // never past the end of the bar, where the last cell's line would be lost.
       Rectangle {
         required property int index
         readonly property var cell: root.cells[index] || { start: 0, end: 0 }
-        readonly property int length: cell.end - cell.start + 1
+        readonly property int length: Math.min(cell.end + 1, root.vertical ? lines.height : lines.width) - cell.start
         x: root.vertical ? 0 : cell.start
         y: root.vertical ? cell.start : 0
         width: root.vertical ? lines.width : length
