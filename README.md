@@ -2,11 +2,11 @@
 
 An Omarchy theme: Catppuccin Mocha colours with a mid-90s desktop look. Square
 thick window frames, accent title bars on floating windows, a bar of boxed
-cells, a pixel font, pixel cursor and icons, a squared-off Ardia, and a coffee
+cells, a pixel font and pixel app icons, a squared-off Ardia, and a coffee
 mug for the fetch logo.
 
 Everything retro applies only while this theme is set. Switching to any other
-theme puts the font, cursor, icons, browser and fetch logo back as they were.
+theme puts the font, icons, browser and fetch logo back as they were.
 
 ## Install
 
@@ -17,7 +17,9 @@ omarchy theme set mocha-95
 ```
 
 `install` symlinks the theme, the bar plugin and the theme-set hook into
-`~/.config/omarchy`, and downloads Terminess Nerd Font if it is missing.
+`~/.config/omarchy`, and downloads Terminess Nerd Font into
+`~/.local/share/fonts/mocha-95`. It needs `uv`, which runs `center-tilde` to
+move the font's `~` from the top of the line down to the middle.
 
 ## What is where
 
@@ -27,9 +29,10 @@ omarchy theme set mocha-95
 | `hyprland.lua` | Window frames and floating title bars |
 | `shell.toml` | Bar, menus, launcher, notifications, lock screen |
 | `plugin/` | The boxed cells on the bar |
-| `hook` | Font, cursor, icons, Ardia and fetch logo, on entering and leaving |
+| `hook` | Font, icons, Ardia and fetch logo, on entering and leaving |
 | `ardia.json` | Ardia's colours, fonts and corners |
 | `about.txt` | The fetch logo |
+| `center-tilde` | Moves `~` down in the font files, at install |
 | `backgrounds/` | Pixel-art wallpapers from Wallhaven |
 
 ## Limits
@@ -37,5 +40,5 @@ omarchy theme set mocha-95
 - Leaving restores the font by name with `omarchy font set`, which rewrites each
   terminal's font setting. A terminal config with extra fallback fonts would
   lose them.
-- A font, cursor, icon set, Ardia theme or fetch logo you pick while on Mocha 95
+- A font, icon set, Ardia theme or fetch logo you pick while on Mocha 95
   is kept on leaving, in place of the one from before.

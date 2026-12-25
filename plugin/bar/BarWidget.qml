@@ -46,6 +46,32 @@ BarWidget {
     return found
   }
 
+  // The bar keeps a margin at each end, which would leave a gap outside the
+  // first and last cell. While the cells are drawn, the lists at the two ends
+  // give it up, so the cells run from one screen edge to the other with their
+  // widgets still centered in them. Turning off puts the bar's margins back.
+  readonly property Item firstList: strip ? findList(strip, "left", 0) : null
+  readonly property Item lastList: strip ? findList(strip, "right", 0) : null
+
+  function findList(item, region, depth) {
+    for (var i = 0; i < item.children.length; i++) {
+      var child = item.children[i]
+      if (child.region === region && "keys" in child) return child
+      var found = depth < 8 ? findList(child, region, depth + 1) : null
+      if (found) return found
+    }
+    return null
+  }
+
+  component NoMargin: Binding {
+    value: 0
+    when: root.on
+    restoreMode: Binding.RestoreBindingOrValue
+  }
+
+  NoMargin { target: root.firstList ? root.firstList.anchors : null; property: root.vertical ? "topMargin" : "leftMargin" }
+  NoMargin { target: root.lastList ? root.lastList.anchors : null; property: root.vertical ? "bottomMargin" : "rightMargin" }
+
   Rectangle {
     id: fill
     parent: root.strip || root
@@ -66,11 +92,12 @@ BarWidget {
     Repeater {
       model: root.cells.length
 
-      // One pixel longer than its widget, so neighbours share a line.
+      // One pixel longer than its widget, so neighbours share a line, but
+      // never past the end of the bar, where the last cell's line would be lost.
       Rectangle {
         required property int index
         readonly property var cell: root.cells[index] || { start: 0, end: 0 }
-        readonly property int length: cell.end - cell.start + 1
+        readonly property int length: Math.min(cell.end + 1, root.vertical ? lines.height : lines.width) - cell.start
         x: root.vertical ? 0 : cell.start
         y: root.vertical ? cell.start : 0
         width: root.vertical ? lines.width : length
