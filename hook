@@ -24,28 +24,29 @@ ardia_theme() {
 # Each takes a name, Mocha 95's value, the command that prints the current
 # value and the command that sets one.
 
-# Saves the current value, then sets Mocha 95's. A value already saved is from
-# a run that was cut short. One that can't be read, or is Mocha 95's already,
-# is left alone: there would be nothing to go back to.
+# Saves the current value, then sets Mocha 95's. A current value that is Mocha
+# 95's already is from a run that was cut short, so the one saved then stands.
+# With nothing saved there is nothing to go back to, and nothing is set.
 enter() {
   local name=$1 ours=$2 get=$3 set=$4 was
 
-  if [[ ! -s $state/$name ]]; then
-    was=$($get) && [[ -n $was && $was != "$ours" ]] || return
-    echo "$was" >"$state/$name"
+  was=$($get)
+  if [[ -n $was && $was != "$ours" ]]; then
+    echo "$was" >"$state/$name" || return
   fi
-  $set "$ours"
+  [[ ! -s $state/$name ]] || $set "$ours"
 }
 
 # Puts the saved value back while Mocha 95's is still set, and forgets it once
-# it isn't: one chosen since is left alone, and a restore that failed is tried
-# again on the next theme switch.
+# another is: one chosen since is left alone, and a restore that failed is
+# tried again on the next theme switch.
 leave() {
-  local name=$1 ours=$2 get=$3 set=$4
+  local name=$1 ours=$2 get=$3 set=$4 now
 
   [[ -s $state/$name ]] || return 0
   [[ $($get) != "$ours" ]] || $set "$(<"$state/$name")"
-  [[ $($get) == "$ours" ]] || rm "$state/$name"
+  now=$($get)
+  [[ -z $now || $now == "$ours" ]] || rm "$state/$name"
 }
 
 if [[ $theme == mocha-95 ]]; then
@@ -62,12 +63,12 @@ if [[ $theme == mocha-95 ]]; then
   fi
 
   # The mug is kept beside the logo it replaced, to tell on leaving whether
-  # the logo is still the one put there.
-  if [[ ! -e $state/mug.txt ]]; then
-    cp "$about" "$state/about.txt" 2>/dev/null
-    cp "$here/about.txt" "$state/mug.txt"
-  fi
-  cp "$state/mug.txt" "$about"
+  # the logo is still the one put there. A logo that isn't that mug is the
+  # user's, so it becomes the one to go back to.
+  if ! cmp -s "$about" "$state/mug.txt"; then
+    rm -f "$state/about.txt"
+    { [[ ! -e $about ]] || cp "$about" "$state/about.txt"; } && cp "$here/about.txt" "$state/mug.txt"
+  fi && cp "$state/mug.txt" "$about"
 
   touch "$state/on"
 elif [[ -d $state ]]; then
