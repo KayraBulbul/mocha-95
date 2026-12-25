@@ -47,10 +47,11 @@ BarWidget {
   }
 
   // The bar keeps a margin at each end. The first and last cell stretch over
-  // it, so the row of cells runs from one screen edge to the other.
+  // it, so the row of cells runs from one screen edge to the other. A slot's
+  // width is fractional, so its rounded end can fall a pixel short of the margin.
   function reachEdges(found) {
     var length = vertical ? strip.height : strip.width
-    var margin = Commons.Style.space(8)
+    var margin = Commons.Style.space(8) + 1
     for (var i = 0; i < found.length; i++) {
       if (found[i].start <= margin) found[i].start = 0
       if (found[i].end >= length - margin) found[i].end = length - 1
