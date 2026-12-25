@@ -1,18 +1,19 @@
-# Mocha 95 shell surfaces: opaque, square, with solid accent frames. A key left
-# out falls back to the palette in colors.toml; role names (accent, foreground,
-# background, muted) work wherever a color is blended with an alpha.
+# Mocha 95 shell surfaces: square, with solid accent frames. A key left out
+# falls back to the palette in colors.toml, which already gives every surface
+# an opaque background and an accent or foreground border.
 
 [bar]
-background-alpha = 1.0
 size-horizontal = 28
 
 [controls]
 # Turns on the bar cells drawn by the aura.mocha95 plugin; no other theme sets it.
 bar-cells = 1
 
-# Buttons are flat blocks with a solid frame that turns accent under the
-# pointer, the keyboard cursor and focus.
+# Buttons are flat blocks in a solid grey frame that turns accent under the
+# pointer, the keyboard cursor and focus. The chosen one is tinted, unframed,
+# so it reads apart from the one the cursor is on.
 normal-fill-alpha         = 0.10
+normal-border             = "#6c7086"
 normal-border-width       = 2
 normal-border-alpha       = 1.0
 hover-cursor-color        = "accent"
@@ -26,42 +27,28 @@ focus-border              = "accent"
 focus-border-width        = 2
 focus-border-alpha        = 1.0
 selected-color            = "accent"
-selected-fill-alpha       = 0.35
-selected-border           = "accent"
-selected-border-width     = 2
+selected-fill-alpha       = 0.25
+pressed-fill-alpha        = 0.45
 
 [popups]
-border       = "accent"
+border-width = 2
+
+[notifications]
 border-width = 2
 
 [tooltip]
-background-alpha = 1.0
-border           = "accent"
+border = "accent"
 
-[notifications]
-border       = "accent"
-border-width = 2
-
-# Menus pick rows out in inverse video: an accent bar under background-colored text.
-[launcher]
-background-alpha          = 1.0
-border                    = "accent"
-selected-background       = "accent"
-selected-background-alpha = 1.0
-selected-text             = "#1e1e2e"
-selected-border-alpha     = 0.0
-
+# The selected row is an accent-tinted block in an accent frame. A solid accent
+# bar would hide the row's second line and its icons, which keep their colors.
 [menu]
 border                    = "accent"
 selected-background       = "accent"
-selected-background-alpha = 1.0
-selected-text             = "#1e1e2e"
-selected-border-alpha     = 0.0
-
-[polkit]
-border = "accent"
+selected-background-alpha = 0.25
+selected-text             = "#89b4fa"
+selected-border           = "accent"
+selected-border-width     = 2
+selected-border-alpha     = 1.0
 
 [lock]
 background-alpha = 1.0
-border           = "accent"
-border-active    = "accent"
