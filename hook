@@ -5,7 +5,13 @@
 # theme and puts back what was there on leaving it. The previous values wait
 # in $state in between, which is also how it knows the theme is on.
 
-theme=$1
+# Quick switches start several of these at once, so they run one at a time and
+# each goes by the theme that is current by then, not the one it was started
+# for. flock holds the lock itself, so nothing this starts can keep it.
+lock=${XDG_RUNTIME_DIR:-/tmp}/mocha-95.lock
+[[ -n $MOCHA_95_LOCKED ]] || MOCHA_95_LOCKED=1 exec flock -o "$lock" bash "$0" "$@"
+
+theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
 here=$(dirname "$(readlink -f "$0")")
 state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
 about=$HOME/.config/omarchy/branding/about.txt
@@ -31,7 +37,7 @@ if [[ $theme == mocha-95 ]]; then
     cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
     jq '.theme = "mocha-95" | .settings += {tabLayout: "top", tabStripMode: "classic",
       interfaceStyle: "classic", tabCornerRadius: 0, selectedTabGlow: "off"}' \
-      "$state/ardia.json" >"$ardia/config.json"
+      "$state/ardia.json" >"$state/ardia.new" && cp "$state/ardia.new" "$ardia/config.json"
   fi
 elif [[ -d $state ]]; then
   omarchy font set "$(<"$state/font")"
