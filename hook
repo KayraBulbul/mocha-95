@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Mocha 95's theme-set hook. A theme directory can't carry the font, cursor,
+# app icons, browser look or fetch logo, so this sets them on entering the
+# theme and puts back what was there on leaving it. The previous values wait
+# in $state in between, which is also how it knows the theme is on.
+
+theme=$1
+here=$(dirname "$(readlink -f "$0")")
+state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
+about=$HOME/.config/omarchy/branding/about.txt
+ardia=$HOME/.config/ardia/config
+
+if [[ $theme == mocha-95 ]]; then
+  [[ -d $state ]] && exit 0
+  mkdir -p "$state"
+
+  omarchy font current >"$state/font"
+  omarchy cursors current >"$state/cursors"
+  omarchy icons current >"$state/icons"
+  cp "$about" "$state/about.txt"
+
+  omarchy font set "Terminess Nerd Font Mono"
+  omarchy cursors set Arcade
+  omarchy icons set Arcade
+  cp "$here/about.txt" "$about"
+
+  if [[ -f $ardia/config.json ]]; then
+    cp "$ardia/config.json" "$state/ardia.json"
+    mkdir -p "$ardia/themes"
+    cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
+    jq '.theme = "mocha-95" | .settings += {tabLayout: "top", tabStripMode: "classic",
+      interfaceStyle: "classic", tabCornerRadius: 0, selectedTabGlow: "off"}' \
+      "$state/ardia.json" >"$ardia/config.json"
+  fi
+elif [[ -d $state ]]; then
+  omarchy font set "$(<"$state/font")"
+  omarchy cursors set "$(<"$state/cursors")"
+  omarchy icons set "$(<"$state/icons")"
+  cp "$state/about.txt" "$about"
+  [[ -f $state/ardia.json ]] && cp "$state/ardia.json" "$ardia/config.json"
+  rm -rf "$state"
+fi

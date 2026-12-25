@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Puts Mocha 95 in place: the theme, its bar plugin, its theme-set hook and its
+# font. Everything is a symlink back here, so edits apply the next time the
+# theme is set. Safe to run again.
+
+set -e
+
+here=$(dirname "$(readlink -f "$0")")
+config=$HOME/.config/omarchy
+fonts=$HOME/.local/share/fonts/Terminess
+
+mkdir -p "$config/themes" "$config/plugins" "$config/hooks/theme-set.d"
+ln -sfn "$here" "$config/themes/mocha-95"
+ln -sfn "$here/plugin" "$config/plugins/aura.mocha95"
+ln -sf "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
+
+if ! fc-list | grep -q "Terminess Nerd Font Mono"; then
+  zip=$(mktemp)
+  curl -fsSL -o "$zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
+  mkdir -p "$fonts"
+  unzip -qo "$zip" '*.ttf' -d "$fonts"
+  rm -f "$zip"
+  fc-cache -f "$fonts"
+fi
+
+# The plugin draws nothing on other themes, so it stays on the bar for good.
+if ! grep -q '"aura.mocha95"' "$config/shell.json" 2>/dev/null; then
+  omarchy bar put aura.mocha95 --section left
+fi
+
+echo "Installed. Apply it with: omarchy theme set mocha-95"
