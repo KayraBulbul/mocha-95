@@ -11,21 +11,25 @@ config=$HOME/.config/omarchy
 fonts=$HOME/.local/share/fonts/Terminess
 
 mkdir -p "$config/themes" "$config/plugins" "$config/hooks/theme-set.d"
-ln -sfn "$here" "$config/themes/mocha-95"
-ln -sfn "$here/plugin" "$config/plugins/aura.mocha95"
-ln -sf "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
+# -T fails on a real directory in the way, where plain -n would link inside it.
+ln -sfnT "$here" "$config/themes/mocha-95"
+ln -sfnT "$here/plugin" "$config/plugins/aura.mocha95"
+ln -sfnT "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
 
 if ! fc-list | grep -q "Terminess Nerd Font Mono"; then
-  zip=$(mktemp)
-  curl -fsSL -o "$zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
-  mkdir -p "$fonts"
-  unzip -qo "$zip" '*.ttf' -d "$fonts"
-  rm -f "$zip"
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/Terminus.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
+  unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/Terminess"
+  mkdir -p "${fonts%/*}"
+  rm -rf "$fonts"
+  mv "$tmp/Terminess" "$fonts"
   fc-cache -f "$fonts"
 fi
 
 # The plugin draws nothing on other themes, so it stays on the bar for good.
 if ! grep -q '"aura.mocha95"' "$config/shell.json" 2>/dev/null; then
+  omarchy-shell shell rescanPlugins >/dev/null || true
   omarchy bar put aura.mocha95 --section left
 fi
 
