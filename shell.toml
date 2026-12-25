@@ -1,0 +1,67 @@
+# Mocha 95 shell surfaces: opaque, square, with solid accent frames. A key left
+# out falls back to the palette in colors.toml; role names (accent, foreground,
+# background, muted) work wherever a color is blended with an alpha.
+
+[bar]
+background-alpha = 1.0
+size-horizontal = 28
+
+[controls]
+# Turns on the bar cells drawn by the aura.mocha95 plugin; no other theme sets it.
+bar-cells = 1
+
+# Buttons are flat blocks with a solid frame that turns accent under the
+# pointer, the keyboard cursor and focus.
+normal-fill-alpha         = 0.10
+normal-border-width       = 2
+normal-border-alpha       = 1.0
+hover-cursor-color        = "accent"
+hover-cursor-fill-alpha   = 0.25
+hover-cursor-border       = "accent"
+hover-cursor-border-width = 2
+hover-cursor-border-alpha = 1.0
+focus-color               = "accent"
+focus-fill-alpha          = 0.25
+focus-border              = "accent"
+focus-border-width        = 2
+focus-border-alpha        = 1.0
+selected-color            = "accent"
+selected-fill-alpha       = 0.35
+selected-border           = "accent"
+selected-border-width     = 2
+
+[popups]
+border       = "accent"
+border-width = 2
+
+[tooltip]
+background-alpha = 1.0
+border           = "accent"
+
+[notifications]
+border       = "accent"
+border-width = 2
+
+# Menus pick rows out in inverse video: an accent bar under background-colored text.
+[launcher]
+background-alpha          = 1.0
+border                    = "accent"
+selected-background       = "accent"
+selected-background-alpha = 1.0
+selected-text             = "#1e1e2e"
+selected-border-alpha     = 0.0
+
+[menu]
+border                    = "accent"
+selected-background       = "accent"
+selected-background-alpha = 1.0
+selected-text             = "#1e1e2e"
+selected-border-alpha     = 0.0
+
+[polkit]
+border = "accent"
+
+[lock]
+background-alpha = 1.0
+border           = "accent"
+border-active    = "accent"
