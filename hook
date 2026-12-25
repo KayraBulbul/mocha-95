@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # Mocha 95's theme-set hook. A theme directory can't carry the font, cursor,
-# app icons, browser look or fetch logo, so this sets them on entering the
+# app icons, browser theme or fetch logo, so this sets them on entering the
 # theme and puts back what was there on leaving it. The previous values wait
-# in $state in between, which is also how it knows the theme is on.
+# in $state in between.
 
 # Quick switches start several of these at once, so they run one at a time and
 # each goes by the theme that is current by then, not the one it was started
@@ -17,14 +17,26 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
 about=$HOME/.config/omarchy/branding/about.txt
 ardia=$HOME/.config/ardia/config
 
+# Saves a command's output once. A value already there is from a run that was
+# cut short, and by now the command would answer with Mocha 95's own.
+save() {
+  [[ -s $state/$1 ]] || "${@:2}" >"$state/$1"
+}
+
+# Puts a saved value back and forgets it. One that fails stays for the next
+# theme switch to try again.
+restore() {
+  [[ -s $state/$1 ]] && "${@:2}" "$(<"$state/$1")" && rm "$state/$1"
+}
+
 if [[ $theme == mocha-95 ]]; then
-  [[ -d $state ]] && exit 0
+  [[ -e $state/on ]] && exit 0
   mkdir -p "$state"
 
-  omarchy font current >"$state/font"
-  omarchy cursors current >"$state/cursors"
-  omarchy icons current >"$state/icons"
-  cp "$about" "$state/about.txt"
+  save font omarchy font current
+  save cursors omarchy cursors current
+  save icons omarchy icons current
+  [[ -e $state/about.txt ]] || cp "$about" "$state/about.txt"
 
   omarchy font set "Terminess Nerd Font Mono"
   omarchy cursors set Arcade
@@ -32,18 +44,27 @@ if [[ $theme == mocha-95 ]]; then
   cp "$here/about.txt" "$about"
 
   if [[ -f $ardia/config.json ]]; then
-    cp "$ardia/config.json" "$state/ardia.json"
+    save ardia jq -r '.theme // "none"' "$ardia/config.json"
     mkdir -p "$ardia/themes"
     cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
-    jq '.theme = "mocha-95" | .settings += {tabLayout: "top", tabStripMode: "classic",
-      interfaceStyle: "classic", tabCornerRadius: 0, selectedTabGlow: "off"}' \
-      "$state/ardia.json" >"$state/ardia.new" && cp "$state/ardia.new" "$ardia/config.json"
+    ardia theme use mocha-95
   fi
+
+  touch "$state/on"
 elif [[ -d $state ]]; then
-  omarchy font set "$(<"$state/font")"
-  omarchy cursors set "$(<"$state/cursors")"
-  omarchy icons set "$(<"$state/icons")"
-  cp "$state/about.txt" "$about"
-  [[ -f $state/ardia.json ]] && cp "$state/ardia.json" "$ardia/config.json"
-  rm -rf "$state"
+  rm -f "$state/on"
+
+  restore font omarchy font set
+  restore cursors omarchy cursors set
+  restore icons omarchy icons set
+  restore ardia ardia theme use && rm -f "$ardia/themes/mocha-95.json"
+
+  # Only while the logo is still the mug: one changed since is left alone.
+  if cmp -s "$about" "$here/about.txt"; then
+    cp "$state/about.txt" "$about" 2>/dev/null || rm "$about"
+  fi
+  rm -f "$state/about.txt"
+
+  find "$state" -maxdepth 1 -type f -empty -delete
+  rmdir "$state" 2>/dev/null
 fi
