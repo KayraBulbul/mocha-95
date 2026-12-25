@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Puts Mocha 95 in place: the theme, its bar plugin, its theme-set hook and its
+# font. Everything is a symlink back here, so edits apply the next time the
+# theme is set. Safe to run again.
+
+set -e
+
+here=$(dirname "$(readlink -f "$0")")
+config=$HOME/.config/omarchy
+fonts=$HOME/.local/share/fonts/mocha-95
+
+mkdir -p "$config/themes" "$config/plugins" "$config/hooks/theme-set.d"
+# -T fails on a real directory in the way, where plain -n would link inside it.
+ln -sfnT "$here" "$config/themes/mocha-95"
+ln -sfnT "$here/plugin" "$config/plugins/aura.mocha95"
+ln -sfnT "$here/hook" "$config/hooks/theme-set.d/20-mocha-95"
+
+# Unpacked on the same disk but outside the font folders, so the move is a
+# rename and a run cut short leaves nothing the check would take for the font.
+if ! fc-list | grep -q "Terminess Nerd Font Mono"; then
+  mkdir -p "${fonts%/*}"
+  tmp=$(mktemp -d "$HOME/.local/share/mocha-95.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL -o "$tmp/Terminus.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
+  unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/fonts"
+  rm -rf "$fonts"
+  mv "$tmp/fonts" "$fonts"
+  fc-cache -f "$fonts"
+fi
+
+# The plugin draws nothing on other themes, so it stays on the bar for good.
+if ! grep -q '"aura.mocha95"' "$config/shell.json" 2>/dev/null; then
+  omarchy-shell shell rescanPlugins >/dev/null || true
+  omarchy bar put aura.mocha95 --section left
+fi
+
+echo "Installed. Apply it with: omarchy theme set mocha-95"

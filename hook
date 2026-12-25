@@ -1,0 +1,96 @@
+#!/bin/bash
+
+# Mocha 95's theme-set hook. A theme directory can't carry the font, cursor,
+# app icons, browser theme or fetch logo, so this sets them on entering the
+# theme and puts back what was there on leaving it. The previous values wait
+# in $state in between.
+
+# Quick switches start several of these at once, so they run one at a time and
+# each goes by the theme that is current by then, not the one it was started
+# for. flock holds the lock itself, so nothing this starts can keep it.
+lock=${XDG_RUNTIME_DIR:-/tmp}/mocha-95.lock
+[[ -n $MOCHA_95_LOCKED ]] || MOCHA_95_LOCKED=1 exec flock -o "$lock" bash "$0" "$@"
+
+theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
+here=$(dirname "$(readlink -f "$0")")
+state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
+about=$HOME/.config/omarchy/branding/about.txt
+ardia=$HOME/.config/ardia/config
+
+ardia_theme() {
+  jq -r '.theme // "none"' "$ardia/config.json" 2>/dev/null
+}
+
+# Each takes a name, Mocha 95's value, the command that prints the current
+# value and the command that sets one.
+
+# Saves the current value, then sets Mocha 95's. A current value that is Mocha
+# 95's already is from a run that was cut short, so the one saved then stands.
+# With nothing saved there is nothing to go back to, and nothing is set.
+enter() {
+  local name=$1 ours=$2 get=$3 set=$4 was
+
+  was=$($get)
+  if [[ -n $was && $was != "$ours" ]]; then
+    echo "$was" >"$state/$name" || return
+  fi
+  [[ ! -s $state/$name ]] || $set "$ours"
+}
+
+# Puts the saved value back while Mocha 95's is still set, and forgets it once
+# another is: one chosen since is left alone, and a restore that failed is
+# tried again on the next theme switch.
+leave() {
+  local name=$1 ours=$2 get=$3 set=$4 now
+
+  [[ -s $state/$name ]] || return 0
+  [[ $($get) != "$ours" ]] || $set "$(<"$state/$name")"
+  now=$($get)
+  [[ -z $now || $now == "$ours" ]] || rm "$state/$name"
+}
+
+# Writes the logo beside itself and renames it in, so a copy cut short never
+# leaves half a logo, which would pass for one the user made.
+put_logo() {
+  local to
+
+  to=$(readlink -f "$about") && cp "$1" "$to.mocha-95" && mv "$to.mocha-95" "$to"
+}
+
+if [[ $theme == mocha-95 ]]; then
+  [[ -e $state/on ]] && exit 0
+  mkdir -p "$state"
+
+  enter font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
+  enter cursors Arcade "omarchy cursors current" "omarchy cursors set"
+  enter icons Arcade "omarchy icons current" "omarchy icons set"
+  if [[ -f $ardia/config.json ]]; then
+    mkdir -p "$ardia/themes"
+    cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
+    enter ardia mocha-95 ardia_theme "ardia theme use"
+  fi
+
+  # The mug is kept beside the logo it replaced, to tell on leaving whether
+  # the logo is still the one put there. A logo that isn't that mug is the
+  # user's, so it becomes the one to go back to.
+  if ! cmp -s "$about" "$state/mug.txt"; then
+    rm -f "$state/about.txt"
+    { [[ ! -e $about ]] || cp "$about" "$state/about.txt"; } && cp "$here/about.txt" "$state/mug.txt"
+  fi && put_logo "$state/mug.txt"
+
+  touch "$state/on"
+elif [[ -d $state ]]; then
+  rm -f "$state/on"
+
+  leave font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
+  leave cursors Arcade "omarchy cursors current" "omarchy cursors set"
+  leave icons Arcade "omarchy icons current" "omarchy icons set"
+  leave ardia mocha-95 ardia_theme "ardia theme use"
+  [[ $(ardia_theme) == mocha-95 ]] || rm -f "$ardia/themes/mocha-95.json"
+
+  if cmp -s "$about" "$state/mug.txt"; then
+    if [[ -e $state/about.txt ]]; then put_logo "$state/about.txt"; else rm "$about"; fi
+  fi && rm -f "$state/mug.txt" "$state/about.txt"
+
+  rmdir "$state" 2>/dev/null
+fi

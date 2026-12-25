@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "aura.mocha95",
+  "name": "Mocha 95",
+  "version": "1.0.0",
+  "author": "aura",
+  "description": "Square bordered cells on a solid bar, only while the Mocha 95 theme is active",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "bar/BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Mocha 95",
+    "description": "Square bordered cells on a solid bar, only while the Mocha 95 theme is active",
+    "category": "Appearance",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

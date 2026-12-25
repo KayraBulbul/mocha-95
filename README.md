@@ -31,3 +31,11 @@ omarchy theme set mocha-95
 | `ardia.json` | Ardia's colours, fonts and corners |
 | `about.txt` | The fetch logo |
 | `backgrounds/` | Pixel-art wallpapers from Wallhaven |
+
+## Limits
+
+- Leaving restores the font by name with `omarchy font set`, which rewrites each
+  terminal's font setting. A terminal config with extra fallback fonts would
+  lose them.
+- A font, cursor, icon set, Ardia theme or fetch logo you pick while on Mocha 95
+  is kept on leaving, in place of the one from before.
