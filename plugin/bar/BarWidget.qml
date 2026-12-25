@@ -49,10 +49,11 @@ BarWidget {
   Rectangle {
     id: fill
     parent: root.strip || root
-    visible: root.shown
+    // A clear bar takes its text color from the wallpaper, so it stays clear.
+    visible: root.shown && !(root.bar && root.bar.transparent)
     anchors.fill: parent
     z: -1
-    color: Commons.Color.background
+    color: root.bar ? root.bar.background : Commons.Color.bar.background
   }
 
   Item {
