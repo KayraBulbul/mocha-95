@@ -14,7 +14,7 @@ BarWidget {
   // Every property these two functions read is a binding dependency, so the
   // cells follow widgets as they move, resize, come and go, without polling.
   readonly property Item strip: on ? findStrip() : null
-  readonly property var cells: strip ? reachEdges(findCells(strip, 0, 0, 0)) : []
+  readonly property var cells: strip ? findCells(strip, 0, 0, 0) : []
   readonly property bool shown: cells.length > 0
   readonly property string edge: bar ? bar.position : ""
 
@@ -46,18 +46,31 @@ BarWidget {
     return found
   }
 
-  // The bar keeps a margin at each end. The first and last cell stretch over
-  // it, so the row of cells runs from one screen edge to the other. A slot's
-  // width is fractional, so its rounded end can fall a pixel short of the margin.
-  function reachEdges(found) {
-    var length = vertical ? strip.height : strip.width
-    var margin = Commons.Style.space(8) + 1
-    for (var i = 0; i < found.length; i++) {
-      if (found[i].start <= margin) found[i].start = 0
-      if (found[i].end >= length - margin) found[i].end = length - 1
+  // The bar keeps a margin at each end, which would leave a gap outside the
+  // first and last cell. While the cells are drawn, the lists at the two ends
+  // give it up, so the cells run from one screen edge to the other with their
+  // widgets still centered in them. Turning off puts the bar's margins back.
+  readonly property Item firstList: strip ? findList(strip, "left", 0) : null
+  readonly property Item lastList: strip ? findList(strip, "right", 0) : null
+
+  function findList(item, region, depth) {
+    for (var i = 0; i < item.children.length; i++) {
+      var child = item.children[i]
+      if (child.region === region && "keys" in child) return child
+      var found = depth < 8 ? findList(child, region, depth + 1) : null
+      if (found) return found
     }
-    return found
+    return null
   }
+
+  component NoMargin: Binding {
+    value: 0
+    when: root.on
+    restoreMode: Binding.RestoreBindingOrValue
+  }
+
+  NoMargin { target: root.firstList ? root.firstList.anchors : null; property: root.vertical ? "topMargin" : "leftMargin" }
+  NoMargin { target: root.lastList ? root.lastList.anchors : null; property: root.vertical ? "bottomMargin" : "rightMargin" }
 
   Rectangle {
     id: fill
