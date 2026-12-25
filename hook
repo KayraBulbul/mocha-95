@@ -49,6 +49,14 @@ leave() {
   [[ -z $now || $now == "$ours" ]] || rm "$state/$name"
 }
 
+# Writes the logo beside itself and renames it in, so a copy cut short never
+# leaves half a logo, which would pass for one the user made.
+put_logo() {
+  local to
+
+  to=$(readlink -f "$about") && cp "$1" "$to.mocha-95" && mv "$to.mocha-95" "$to"
+}
+
 if [[ $theme == mocha-95 ]]; then
   [[ -e $state/on ]] && exit 0
   mkdir -p "$state"
@@ -68,7 +76,7 @@ if [[ $theme == mocha-95 ]]; then
   if ! cmp -s "$about" "$state/mug.txt"; then
     rm -f "$state/about.txt"
     { [[ ! -e $about ]] || cp "$about" "$state/about.txt"; } && cp "$here/about.txt" "$state/mug.txt"
-  fi && cp "$state/mug.txt" "$about"
+  fi && put_logo "$state/mug.txt"
 
   touch "$state/on"
 elif [[ -d $state ]]; then
@@ -81,7 +89,7 @@ elif [[ -d $state ]]; then
   [[ $(ardia_theme) == mocha-95 ]] || rm -f "$ardia/themes/mocha-95.json"
 
   if cmp -s "$about" "$state/mug.txt"; then
-    if [[ -e $state/about.txt ]]; then cp "$state/about.txt" "$about"; else rm "$about"; fi
+    if [[ -e $state/about.txt ]]; then put_logo "$state/about.txt"; else rm "$about"; fi
   fi && rm -f "$state/mug.txt" "$state/about.txt"
 
   rmdir "$state" 2>/dev/null
