@@ -20,7 +20,10 @@ BarWidget {
   // cells follow widgets as they move, resize, come and go, without polling.
   readonly property Item content: on ? findContent() : null
   readonly property Item strip: content ? content.parent : null
-  readonly property var cells: strip ? findCells(strip, 0, 0, 0) : []
+  // A widget can be a fraction of a pixel wide, so its cell may round down to a
+  // pixel short of the next one. It takes that pixel, and they share a line.
+  readonly property var cells: strip ? findCells(strip, 0, 0, 0).map((cell, i, all) =>
+    all[i + 1] && all[i + 1].start - cell.end === 1 ? { start: cell.start, end: cell.end + 1 } : cell) : []
   readonly property bool shown: cells.length > 0
   readonly property string edge: bar ? bar.position : ""
 
