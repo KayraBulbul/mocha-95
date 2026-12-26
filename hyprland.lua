@@ -33,9 +33,9 @@ hl.config({
 local bars = hl.plugin and hl.plugin.hyprbars
 if bars then
   local add_button = bars.add_button
-  -- As much of the bar shows around the buttons as between them, also when the
-  -- window's own frame is off. The size is odd, as the icons are, or an icon
-  -- lands a pixel off the middle.
+  -- As much of the bar shows around the buttons as between them, even when the
+  -- window's own frame is off; with it on, the two add up. The size is odd, as
+  -- the icons are, or an icon lands a pixel off the middle.
   local button_size = 23
   local styled = false
 
@@ -61,8 +61,8 @@ if bars then
         },
       },
     })
-    -- The app's icon would be a 12 pixel smudge, spaced from the title by the
-    -- padding this has none of. An older plugin has no such option.
+    -- The app's icon would be scaled to 17 pixels, a smudge beside pixel type.
+    -- An older plugin has no such option.
     if hl.get_config("plugin.hyprbars.bar_app_icon") ~= nil then
       hl.config({ plugin = { hyprbars = { bar_app_icon = false } } })
     end
