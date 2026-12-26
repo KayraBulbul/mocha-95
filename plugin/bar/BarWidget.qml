@@ -10,20 +10,27 @@ BarWidget {
   id: root
   moduleName: "aura.mocha95"
 
-  readonly property bool on: Commons.Style.styleNum("bar-cells", 0) > 0 || setting("force", false) === true
+  // A binding destroyed while it holds never gives its target back, and moving
+  // the bar to a side destroys this widget but not what it moved.
+  property bool alive: true
+  Component.onDestruction: alive = false
+
+  readonly property bool on: alive && (Commons.Style.styleNum("bar-cells", 0) > 0 || setting("force", false) === true)
   // Every property these two functions read is a binding dependency, so the
   // cells follow widgets as they move, resize, come and go, without polling.
-  readonly property Item strip: on ? findStrip() : null
+  readonly property Item content: on ? findContent() : null
+  readonly property Item strip: content ? content.parent : null
   readonly property var cells: strip ? findCells(strip, 0, 0, 0) : []
   readonly property bool shown: cells.length > 0
   readonly property string edge: bar ? bar.position : ""
 
-  // The bar strip is this widget's ancestor directly under the window's content.
-  function findStrip() {
+  // The bar strip is this widget's ancestor directly under the window's
+  // content, and what holds all the widgets is the one directly under that.
+  function findContent() {
     var top = root.QsWindow.contentItem
     var item = root.parent
-    while (item && item.parent !== top) item = item.parent
-    return top ? item : null
+    while (item && item.parent && item.parent.parent !== top) item = item.parent
+    return top && item && item.parent ? item : null
   }
 
   // Where each widget slot (the items with a widgetKey) starts and ends along
@@ -37,8 +44,8 @@ BarWidget {
       var cx = x + child.x, cy = y + child.y
       if ("widgetKey" in child) {
         if (child.width > 0 && child.height > 0) found.push(vertical
-          ? { start: Math.round(cy), end: Math.round(cy + child.height) }
-          : { start: Math.round(cx), end: Math.round(cx + child.width) })
+          ? { start: Math.floor(cy), end: Math.floor(cy + child.height) }
+          : { start: Math.floor(cx), end: Math.floor(cx + child.width) })
       } else if (depth < 8) {
         found = found.concat(findCells(child, cx, cy, depth + 1))
       }
@@ -63,14 +70,19 @@ BarWidget {
     return null
   }
 
-  component NoMargin: Binding {
+  // A cell's line takes its first pixel, so the middle of the room left inside
+  // is half a pixel on from the widget's own. The widgets all move on by that,
+  // and the last list keeps a pixel of its margin for the bar's last line.
+  component Margin: Binding {
     value: 0
     when: root.on
     restoreMode: Binding.RestoreBindingOrValue
   }
 
-  NoMargin { target: root.firstList ? root.firstList.anchors : null; property: root.vertical ? "topMargin" : "leftMargin" }
-  NoMargin { target: root.lastList ? root.lastList.anchors : null; property: root.vertical ? "bottomMargin" : "rightMargin" }
+  Margin { target: root.content ? root.content.anchors : null; property: root.vertical ? "topMargin" : "leftMargin"; value: 0.5 }
+  Margin { target: root.content ? root.content.anchors : null; property: root.vertical ? "bottomMargin" : "rightMargin"; value: -0.5 }
+  Margin { target: root.firstList ? root.firstList.anchors : null; property: root.vertical ? "topMargin" : "leftMargin" }
+  Margin { target: root.lastList ? root.lastList.anchors : null; property: root.vertical ? "bottomMargin" : "rightMargin"; value: 1 }
 
   Rectangle {
     id: fill
