@@ -3,10 +3,11 @@
 local accent = "rgb(89b4fa)"
 local idle = "rgb(6c7086)"
 local ink = "rgb(1e1e2e)"
+local frame = 3
 
 hl.config({
   general = {
-    border_size = 3,
+    border_size = frame,
     col = {
       active_border = accent,
       inactive_border = idle,
@@ -25,28 +26,53 @@ hl.config({
   },
 })
 
--- Omarchy sets its title bars up after the theme loads, so restyle them once
--- the whole config is in.
-hl.on("config.reloaded", function()
-  if not (hl.plugin and hl.plugin.hyprbars) then
-    return
+-- Omarchy sets its title bars up after the theme loads, and adds the buttons
+-- last, so the first button is the moment to restyle the bars: any later and
+-- windows already open keep the height Omarchy gave them. The config is read
+-- afresh each time, so this never outlives the theme.
+local bars = hl.plugin and hl.plugin.hyprbars
+if bars then
+  local add_button = bars.add_button
+  -- The buttons fill the bar's height, so the frame runs evenly around them. The
+  -- size is odd, as the icons are, or an icon lands a pixel off the middle.
+  local button_size = 23
+  local styled = false
+
+  local function style()
+    hl.config({
+      plugin = {
+        hyprbars = {
+          bar_height = button_size,
+          bar_padding = 0,
+          bar_button_padding = frame,
+          bar_color = accent,
+          bar_color_inactive = "rgb(9399b2)",
+          col = { text = ink },
+          bar_title_enabled = true,
+          bar_text_align = "center",
+          -- The font is drawn on a 16 pixel grid, so other sizes smear.
+          bar_text_size = 16,
+          bar_text_weight = "bold",
+          -- A button has no face of its own, so its border fills it: dark
+          -- squares under the light glyphs.
+          button_border_size = 1,
+          button_border_color = ink,
+        },
+      },
+    })
+    -- The app's icon would be a 12 pixel smudge, spaced from the title by the
+    -- padding this has none of. An older plugin has no such option.
+    if hl.get_config("plugin.hyprbars.bar_app_icon") ~= nil then
+      hl.config({ plugin = { hyprbars = { bar_app_icon = false } } })
+    end
   end
 
-  hl.config({
-    plugin = {
-      hyprbars = {
-        bar_height = 24,
-        bar_color = accent,
-        bar_color_inactive = "rgb(9399b2)",
-        col = { text = ink },
-        bar_title_enabled = true,
-        bar_text_align = "center",
-        bar_text_weight = "bold",
-        -- A button has no face of its own, so its border fills it: dark
-        -- squares under the light glyphs.
-        button_border_size = 1,
-        button_border_color = ink,
-      },
-    },
-  })
-end)
+  bars.add_button = function(button)
+    if not styled then
+      styled = true
+      style()
+    end
+    button.size = button_size
+    add_button(button)
+  end
+end
