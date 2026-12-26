@@ -4,6 +4,11 @@
 
 [bar]
 size-horizontal = 28
+# At the shell's text size of 14 these come to 33, 15 and 26 pixels. A cell has
+# an odd number of pixels inside its lines, so an odd icon sits in the middle.
+# At another text size an icon can be a pixel off it.
+icon-size = 13
+status-slot = 22
 
 [controls]
 # Turns on the bar cells drawn by the aura.mocha95 plugin; no other theme sets it.

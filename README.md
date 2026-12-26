@@ -18,8 +18,8 @@ omarchy theme set mocha-95
 
 `install` symlinks the theme, the bar plugin and the theme-set hook into
 `~/.config/omarchy`, and downloads Terminess Nerd Font into
-`~/.local/share/fonts/mocha-95`. It needs `uv`, which runs `center-tilde` to
-move the font's `~` from the top of the line down to the middle.
+`~/.local/share/fonts/mocha-95`. It needs `uv`, which runs `align-font` to
+move the font's `~` down to the middle of the line and center its icons.
 
 ## What is where
 
@@ -32,7 +32,7 @@ move the font's `~` from the top of the line down to the middle.
 | `hook` | Font, icons, Ardia and fetch logo, on entering and leaving |
 | `ardia.json` | Ardia's colours, fonts and corners |
 | `about.txt` | The fetch logo |
-| `center-tilde` | Moves `~` down in the font files, at install |
+| `align-font` | Moves `~` down and centers icons in the font files, at install |
 | `backgrounds/` | Pixel-art wallpapers from Wallhaven |
 
 ## Limits

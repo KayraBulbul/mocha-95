@@ -26,8 +26,12 @@ if [[ ! -d $fonts ]]; then
   trap 'rm -rf "$tmp"' EXIT
   curl -fsSL -o "$tmp/Terminus.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Terminus.zip
   unzip -qo "$tmp/Terminus.zip" '*.ttf' -d "$tmp/fonts"
-  "$here/center-tilde" "$tmp/fonts"/*.ttf
+  "$here/align-font" "$tmp/fonts"/*.ttf
   mv "$tmp/fonts" "$fonts"
+  fc-cache -f "$fonts"
+# A font from before its icons were widened still calls itself monospaced (100).
+elif [[ $(fc-query -f '%{spacing}' "$fonts/TerminessNerdFont-Regular.ttf") == 100 ]]; then
+  "$here/align-font" "$fonts"/*.ttf
   fc-cache -f "$fonts"
 fi
 

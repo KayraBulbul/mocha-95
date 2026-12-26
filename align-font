@@ -3,11 +3,17 @@
 # dependencies = ["fonttools==4.69.1"]
 # ///
 
+# Fixes two misalignments in each font file given. Each file is replaced by a
+# new one, since a program that has the old one open would crash if its bytes
+# changed.
+#
 # Terminus draws ~ up at the height of ^, which reads as misaligned in a shell
-# prompt. This moves it down onto the line of the hyphen, in the outline and
-# in every embedded bitmap size, for each font file given. Each file is
-# replaced by a new one, since a program that has the old one open would crash
-# if its bytes changed.
+# prompt, so it moves down onto the line of the hyphen, in the outline and in
+# every embedded bitmap size.
+#
+# The plain Nerd Font, which the shell uses, draws icons up to twice as wide as
+# the cell they are given, so they sit right of center and run into the text
+# after them. Those icons get a cell as wide as they are drawn.
 
 import os
 import sys
@@ -46,6 +52,17 @@ for path in sys.argv[1:]:
             cell = shared[tilde]
             rows = [glyph.getRow(row, metrics=cell) for row in range(cell.height)]
             glyph.setRows(rows[-down:] + rows[:-down], metrics=cell)
+
+    # Text keeps its one width, and so do Powerline's separators, which overlap
+    # their neighbours on purpose. An icon is named for its set, as in oct-heart.
+    # The Mono and Propo fonts' icons fit already.
+    if os.path.basename(path).startswith("TerminessNerdFont-"):
+        for code, name in cmap.items():
+            icon, (width, bearing) = glyphs[name], font["hmtx"][name]
+            if "-" in name and not 0xE0A0 <= code <= 0xE0D7 and icon.numberOfContours and icon.xMax > width + 25:
+                font["hmtx"][name] = (max(width, icon.xMin + icon.xMax), bearing)
+        font["hhea"].advanceWidthMax = max(width for width, _ in font["hmtx"].metrics.values())
+        font["post"].isFixedPitch = 0
 
     # A newer revision, so this copy wins over an unpatched one installed system-wide.
     font["head"].fontRevision += 1
