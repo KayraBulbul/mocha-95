@@ -20,10 +20,7 @@ BarWidget {
   // cells follow widgets as they move, resize, come and go, without polling.
   readonly property Item content: on ? findContent() : null
   readonly property Item strip: content ? content.parent : null
-  // A widget can be a fraction of a pixel wide, so its cell may round down to a
-  // pixel short of the next one. It takes that pixel, and they share a line.
-  readonly property var cells: strip ? findCells(strip, 0, 0, 0).map((cell, i, all) =>
-    all[i + 1] && all[i + 1].start - cell.end === 1 ? { start: cell.start, end: cell.end + 1 } : cell) : []
+  readonly property var cells: strip ? findCells(strip, 0, 0, 0) : []
   readonly property bool shown: cells.length > 0
   readonly property string edge: bar ? bar.position : ""
 
@@ -38,6 +35,7 @@ BarWidget {
 
   // Where each widget slot (the items with a widgetKey) starts and ends along
   // the bar. Slots are not searched, so the tray's drawer stays one cell.
+  // The bar gives a widget a whole number of pixels, whatever its own size.
   function findCells(item, x, y, depth) {
     var found = []
     for (var i = 0; i < item.children.length; i++) {
@@ -47,8 +45,8 @@ BarWidget {
       var cx = x + child.x, cy = y + child.y
       if ("widgetKey" in child) {
         if (child.width > 0 && child.height > 0) found.push(vertical
-          ? { start: Math.floor(cy), end: Math.floor(cy + child.height) }
-          : { start: Math.floor(cx), end: Math.floor(cx + child.width) })
+          ? { start: Math.floor(cy), end: Math.floor(cy + Math.ceil(child.height)) }
+          : { start: Math.floor(cx), end: Math.floor(cx + Math.ceil(child.width)) })
       } else if (depth < 8) {
         found = found.concat(findCells(child, cx, cy, depth + 1))
       }
