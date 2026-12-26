@@ -33,8 +33,9 @@ hl.config({
 local bars = hl.plugin and hl.plugin.hyprbars
 if bars then
   local add_button = bars.add_button
-  -- The buttons fill the bar's height, so the frame runs evenly around them. The
-  -- size is odd, as the icons are, or an icon lands a pixel off the middle.
+  -- As much of the bar shows around the buttons as between them, also when the
+  -- window's own frame is off. The size is odd, as the icons are, or an icon
+  -- lands a pixel off the middle.
   local button_size = 23
   local styled = false
 
@@ -42,8 +43,8 @@ if bars then
     hl.config({
       plugin = {
         hyprbars = {
-          bar_height = button_size,
-          bar_padding = 0,
+          bar_height = button_size + 2 * frame,
+          bar_padding = frame,
           bar_button_padding = frame,
           bar_color = accent,
           bar_color_inactive = "rgb(9399b2)",
