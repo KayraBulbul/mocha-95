@@ -1,9 +1,8 @@
 #!/bin/bash
 
 # Mocha 95's theme-set hook. A theme directory can't carry the font, app
-# icons, browser theme or fetch logo, so this sets them on entering the
-# theme and puts back what was there on leaving it. The previous values wait
-# in $state in between.
+# icons or fetch logo, so this sets them on entering the theme and puts back
+# what was there on leaving it. The previous values wait in $state in between.
 
 # Quick switches start several of these at once, so they run one at a time and
 # each goes by the theme that is current by then, not the one it was started
@@ -15,11 +14,6 @@ theme=$(<"$HOME/.local/state/omarchy/current/theme.name")
 here=$(dirname "$(readlink -f "$0")")
 state=${XDG_STATE_HOME:-$HOME/.local/state}/mocha-95
 about=$HOME/.config/omarchy/branding/about.txt
-ardia=$HOME/.config/ardia/config
-
-ardia_theme() {
-  jq -r '.theme // "none"' "$ardia/config.json" 2>/dev/null
-}
 
 # Each takes a name, Mocha 95's value, the command that prints the current
 # value and the command that sets one.
@@ -63,11 +57,6 @@ if [[ $theme == mocha-95 ]]; then
 
   enter font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
   enter icons Arcade "omarchy icons current" "omarchy icons set"
-  if [[ -f $ardia/config.json ]]; then
-    mkdir -p "$ardia/themes"
-    cp "$here/ardia.json" "$ardia/themes/mocha-95.json"
-    enter ardia mocha-95 ardia_theme "ardia theme use"
-  fi
 
   # The mug is kept beside the logo it replaced, to tell on leaving whether
   # the logo is still the one put there. A logo that isn't that mug is the
@@ -83,8 +72,6 @@ elif [[ -d $state ]]; then
 
   leave font "Terminess Nerd Font Mono" "omarchy font current" "omarchy font set"
   leave icons Arcade "omarchy icons current" "omarchy icons set"
-  leave ardia mocha-95 ardia_theme "ardia theme use"
-  [[ $(ardia_theme) == mocha-95 ]] || rm -f "$ardia/themes/mocha-95.json"
 
   if cmp -s "$about" "$state/mug.txt"; then
     if [[ -e $state/about.txt ]]; then put_logo "$state/about.txt"; else rm "$about"; fi
